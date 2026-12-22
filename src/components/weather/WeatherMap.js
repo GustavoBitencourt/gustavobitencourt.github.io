@@ -3,7 +3,7 @@ import './WeatherMap.css';
 
 // Carrega o Leaflet uma única vez (evita scripts duplicados no StrictMode / remontagens)
 let leafletPromise = null;
-const loadLeaflet = () => {
+export const loadLeaflet = () => {
   if (window.L) return Promise.resolve(window.L);
   if (!leafletPromise) {
     leafletPromise = new Promise((resolve, reject) => {

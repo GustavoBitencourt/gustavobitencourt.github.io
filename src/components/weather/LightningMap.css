@@ -1,0 +1,72 @@
+/* O card, o título e o rodapé reaproveitam os estilos de .weather-map */
+.weather-content .lightning-map {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.lightning-map .map-container {
+  height: 520px;
+}
+
+.lightning-canvas {
+  pointer-events: none;
+}
+
+.lightning-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lightning-windows {
+  display: flex;
+  gap: 8px;
+}
+
+.lightning-windows button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(45, 52, 54, 0.15);
+  border-radius: 8px;
+  background: white;
+  color: #2d3436;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lightning-windows button:hover {
+  background: rgba(116, 185, 255, 0.2);
+}
+
+.lightning-windows button[aria-pressed='true'] {
+  background: #2d3436;
+  border-color: #2d3436;
+  color: white;
+}
+
+.lightning-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4b5659;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lightning-legend i {
+  width: 22px;
+  height: 10px;
+  border: 1px solid rgba(45, 52, 54, 0.5);
+  border-radius: 3px;
+}
+
+@media (max-width: 1024px) {
+  .lightning-map .map-container {
+    height: 420px;
+  }
+}
