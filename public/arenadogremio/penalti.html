@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" data-hora="noite">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="fetch" crossorigin href="dados/arena-3c4e9fdf.bin"><link rel="preload" as="fetch" crossorigin href="dados/gente-8546007e.bin"><link rel="preload" as="fetch" crossorigin href="dados/movimentos-594cd7d7.bin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="escudos/gre.png">
+<title>Pênaltis na Arena</title>
+<meta name="description" content="Bata e defenda pênaltis na Arena do Grêmio em 3D.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Arena 3D por @oronaldox"><meta property="og:title" content="Pênaltis na Arena"><meta property="og:description" content="Bata e defenda pênaltis na Arena do Grêmio em 3D. Consegue ganhar do Flamengo?"><meta property="og:url" content="https://www.ronaldox.com.br/gremio/penalti.html"><meta property="og:image" content="https://www.ronaldox.com.br/gremio/img/link-penaltis.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cobrança de pênalti na Arena do Grêmio em 3D"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icone-180.png"><meta name="apple-mobile-web-app-title" content="Arena 3D">
+<meta name="theme-color" content="#071a36">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontes" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Roboto:wght@400;500;600;700&family=Roboto+Slab:wght@600&display=swap">
+<style>
+html,body,body *{touch-action:manipulation}
+:root{--azul:#0d86da;--gre:#0b74bd;--escuro:#061020;--cond:"Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#061226;color:#fff;font:500 16px/1.45 Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}[hidden]{display:none!important}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#placar{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;gap:0 14px;background:var(--escuro);border-radius:14px;padding:9px 16px;font:800 24px/1 var(--cond)}
+#placar img{height:30px;vertical-align:-8px;margin:0 7px}#placar strong{font-size:29px;min-width:76px;text-align:center}.bolas{display:flex;gap:5px;margin-top:8px;min-height:11px}.bolas i{width:11px;height:11px;border-radius:50%;background:#ffffff26}.bolas .g{background:#2fd06e}.bolas .e{background:#e5402f}.bolas .v{box-shadow:0 0 0 2px #ffd23c}#placar .d{justify-content:flex-end}
+.canto{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));height:46px;min-width:46px;padding:0 16px;border-radius:99px;background:var(--escuro);font:700 17px/46px var(--cond);text-align:center}#voltar{left:max(14px,env(safe-area-inset-left));z-index:7}#som{right:max(14px,env(safe-area-inset-right))}
+#dica{position:fixed;z-index:3;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);background:var(--escuro);border-radius:99px;padding:13px 22px;font:700 19px/1.15 var(--cond);text-align:center;max-width:calc(100vw - 28px)}
+#mira,#anel{position:fixed;z-index:2;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;opacity:0}#mira.on,#anel.on{opacity:1}#mira{background:#ffd23c;box-shadow:0 0 0 3px #0007}#mira.def{background:none;border:5px solid #ffd23c}#anel{border:4px solid #fff;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007}#anel.ok{border-color:#2fe07a}
+#nota{position:fixed;z-index:3;left:50%;bottom:110px;transform:translate(-50%,10px);opacity:0;font:800 26px/1 var(--cond);background:var(--escuro);padding:12px 20px;border-radius:99px;transition:opacity .15s,transform .2s}#nota.on{opacity:1;transform:translate(-50%,0)}#nota.n2{color:#4af090}#nota.n1{color:#ffe07a}#nota.n0{color:#ff9d8f}
+#grito{position:fixed;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);opacity:0;transition:opacity .16s,transform .2s;font:italic 900 clamp(54px,12vw,150px)/.9 var(--cond);text-align:center;text-shadow:0 8px 40px #000a;pointer-events:none;white-space:nowrap}#grito.ruim{color:#ffd9d2}#grito.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#caixa{position:fixed;z-index:6;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;background:#04102299}#caixa h1{font:italic 900 clamp(44px,9vw,104px)/.92 var(--cond)}#caixa p{max-width:34ch;font-size:17.5px;color:#d9e8f7}#caixa p b{color:#fff}#caixa .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}#caixa button,#caixa a{padding:17px 30px;border-radius:99px;font:800 21px/1 var(--cond);background:#fff;color:#0a1420}#caixa button.l,#caixa a.l{background:var(--escuro);color:#fff}#caixa small{color:#b9cde2;font-size:14px;max-width:44ch}
+#carga{position:fixed;inset:0;z-index:9;background:#061226;display:grid;align-content:end;justify-items:center;gap:16px;padding:0 20px max(44px,calc(env(safe-area-inset-bottom) + 30px));text-align:center;transition:opacity .5s;font:800 30px/1 var(--cond)}#carga picture,#carga picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#carga::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#06122600 34%,#061226cc 66%,#061226f5 84%)}#carga>:not(picture){position:relative;z-index:2}#carga .barra{width:min(250px,64vw);height:5px;border-radius:9px;overflow:hidden;background:#ffffff2e}#carga .barra i{display:block;height:100%;width:6%;border-radius:9px;background:#2f9df0;transition:width .4s}.feito{font:500 15px/1.4 Roboto,system-ui,sans-serif;color:#dbe7f4}.feito a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px}#carga .feito a{pointer-events:auto}#carga.fim{opacity:0;pointer-events:none}#carga.fim .feito a{pointer-events:none}
+@media (max-width:700px){#placar{top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:20px;padding:8px 13px}#placar img{height:25px}#placar strong{font-size:25px;min-width:60px}#dica{font-size:17px;padding:12px 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Cobrança de pênaltis na Arena do Grêmio em 3D. Segure no canto escolhido e solte quando o anel encostar na bolinha."></canvas>
+<a id="voltar" class="canto" href="index.html" aria-label="Sair dos pênaltis e voltar à Arena">✕ Sair</a><button id="som" class="canto" aria-pressed="true">Som ligado</button>
+<div id="placar" hidden><div>GRE<img data-e="gre" alt=""><div class="bolas" id="bg"></div></div><strong id="pt">0 × 0</strong><div><img data-e="fla" alt="">FLA<div class="bolas d" id="bf"></div></div></div>
+<div id="mira"></div><div id="anel"></div><div id="nota" role="status"></div><div id="dica" role="status" hidden></div><div id="grito" role="status" aria-live="assertive"></div>
+<div id="caixa" hidden></div>
+<div id="carga"><picture><source media="(orientation:portrait)" srcset="img/penalti-alta.webp"><img src="img/penalti-larga.webp" alt="" fetchpriority="high"></picture><img class="esc" src="img/escudo.webp" alt="" width="70" height="83" style="height:84px;width:auto"><span>PÊNALTIS NA ARENA</span><div class="barra"><i></i></div><p class="feito">Feito por <a href="https://www.instagram.com/oronaldox/" target="_blank" rel="noopener">@oronaldox</a></p></div>
+<script src="penalti-4a5ecb77.min.js"></script>
+</body>
+</html>

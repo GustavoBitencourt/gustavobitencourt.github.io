@@ -19,6 +19,7 @@ import StorkKiller from './components/storkKiller/StorkKiller';
 import StorkKiller3D from './components/storkKiller3D/StorkKiller3D';
 import QuizCS from './components/quizcs/QuizCS';
 import RomaFredGame from './components/romaFredGame/RomaFredGame';
+import ArenaGremio from './components/arenaGremio/ArenaGremio';
 import { useLanguage } from './hooks/useLanguage';
 import './App.css';
 
@@ -60,6 +61,7 @@ function App() {
           <Route path="/quizcs" element={<QuizCS />} />
           <Route path="/RomaFredGame" element={<RomaFredGame />} />
           <Route path="/romafredgame" element={<RomaFredGame />} />
+          <Route path="/arenadogremio" element={<ArenaGremio />} />
         </Routes>
       </div>
     </Router>
