@@ -52,7 +52,7 @@
 
 /* Cards em vidro fosco sobre o fundo animado */
 .weather-container .current-weather,
-.weather-container .weather-map,
+.weather-container .lightning-map,
 .weather-container .weather-forecast {
   /* Levemente acinzentado para os cards internos brancos se destacarem */
   background: rgba(241, 245, 249, 0.88);
@@ -65,21 +65,17 @@
 }
 
 .weather-container .current-weather:hover,
-.weather-container .weather-map:hover,
+.weather-container .lightning-map:hover,
 .weather-container .weather-forecast:hover {
   box-shadow: 0 18px 50px rgba(10, 20, 40, 0.24);
 }
 
-.weather-container .weather-map {
+.weather-container .lightning-map {
   animation-delay: 0.12s;
 }
 
 .weather-container .weather-forecast {
   animation-delay: 0.24s;
-}
-
-.weather-container .map-container {
-  isolation: isolate;
 }
 
 @keyframes weather-rise {
@@ -101,7 +97,7 @@
 @media (prefers-reduced-motion: reduce) {
   .weather-header,
   .weather-container .current-weather,
-  .weather-container .weather-map,
+  .weather-container .lightning-map,
   .weather-container .weather-forecast {
     animation: none;
   }

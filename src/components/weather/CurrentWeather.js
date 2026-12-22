@@ -1,20 +1,21 @@
 import React from 'react';
 import HourlyChart from './HourlyChart';
-import { getWeatherIcon, getWeatherDescription, getWindDirection, getUvLevel } from './weatherUtils';
+import { getWeatherIcon, getWeatherDescription, getWindDirection, getUvLevel, toHourlyPoint } from './weatherUtils';
 import './CurrentWeather.css';
 
-const round = (v, digits = 0) => (v === null || v === undefined ? null : Number(v.toFixed(digits)));
+export const round = (v, digits = 0) => (v === null || v === undefined ? null : Number(v.toFixed(digits)));
 // Horários da API já vêm no fuso do local pesquisado ("2026-10-30T05:34")
-const clock = (iso) => (iso ? iso.slice(11, 16) : '--:--');
+export const clock = (iso) => (iso ? iso.slice(11, 16) : '--:--');
 
-const formatDuration = (seconds) => {
+export const formatDuration = (seconds) => {
   if (!seconds) return null;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   return `${h}h${String(m).padStart(2, '0')}`;
 };
 
-const Meter = ({ value, max = 100, color, gradient }) => (
+export const Meter = ({ value, max = 100, color, gradient }) => (
   <div className="cw-meter">
     <div
       className="cw-meter-fill"
@@ -26,7 +27,7 @@ const Meter = ({ value, max = 100, color, gradient }) => (
   </div>
 );
 
-const Tile = ({ icon, label, value, unit, sub, children }) => (
+export const Tile = ({ icon, label, value, unit, sub, children }) => (
   <div className="cw-tile">
     <div className="cw-tile-label">
       <span className="cw-tile-icon">{icon}</span>
@@ -68,14 +69,7 @@ const CurrentWeather = ({ data }) => {
     const points = [];
 
     for (let i = start; i < Math.min(hourly.time.length, idx + 25); i++) {
-      points.push({
-        time: hourly.time[i],
-        temperature: hourly.temperature_2m[i],
-        precipitation: hourly.precipitation_probability?.[i],
-        weatherCode: hourly.weather_code?.[i],
-        isDay: hourly.is_day ? hourly.is_day[i] === 1 : true,
-        hour: Number(hourly.time[i].slice(11, 13))
-      });
+      points.push(toHourlyPoint(hourly, i));
     }
 
     return { points, nowIndex: idx - start };

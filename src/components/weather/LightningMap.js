@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { loadLeaflet } from './WeatherMap';
+import Modal from './Modal';
+import { loadLeaflet } from './leafletLoader';
 import { MAX_WINDOW_MINUTES, getBatches, isCovered, summarizeNearby, syncLightning } from './lightningData';
 import './LightningMap.css';
 
@@ -7,6 +8,7 @@ const WINDOW_OPTIONS = [5, 10, MAX_WINDOW_MINUTES];
 const REFRESH_MS = 20000;
 const PROGRESS_RENDER_MS = 300;
 const NEARBY_KM = 100;
+const DEFAULT_ZOOM = 6;
 
 // Do mais recente para o mais antigo
 const AGE_COLORS = ['#ffe600', '#ff9500', '#d6301f'];
@@ -93,27 +95,33 @@ const createBoltLayer = (L) => {
 
 const formatNumber = (n) => Math.round(n).toLocaleString('pt-BR');
 
-const LightningMap = ({ latitude, longitude, locationName }) => {
-  const sectionRef = useRef(null);
+/**
+ * Controles, mapa e resumo. O card e a tela cheia usam uma instância cada, e os dados vêm do mesmo cache.
+ * onExpand recebe o enquadramento atual, para a tela cheia abrir no mesmo ponto (initialView).
+ */
+const LightningView = ({
+  latitude, longitude, locationName, windowMinutes, onWindowChange, initialView = null, isPaused = false, onExpand = null
+}) => {
+  const viewRef = useRef(null);
   const mapRef = useRef(null);
+  const [map, setMap] = useState(null);
   const [boltLayer, setBoltLayer] = useState(null);
-  const [windowMinutes, setWindowMinutes] = useState(WINDOW_OPTIONS[0]);
-  const [isActive, setIsActive] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   // false até o intervalo escolhido estar completo: antes disso não dá para afirmar que não há raios
   const [isComplete, setIsComplete] = useState(false);
   const [error, setError] = useState(null);
   const [summary, setSummary] = useState(null);
   const covered = isCovered(latitude, longitude);
 
-  // Só baixa dados com a seção na tela e a aba em primeiro plano
+  // Só baixa dados com o mapa na tela e a aba em primeiro plano
   useEffect(() => {
     let onScreen = false;
-    const update = () => setIsActive(onScreen && !document.hidden);
+    const update = () => setIsVisible(onScreen && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       update();
     }, { rootMargin: '200px' });
-    observer.observe(sectionRef.current);
+    observer.observe(viewRef.current);
     document.addEventListener('visibilitychange', update);
     return () => {
       observer.disconnect();
@@ -122,22 +130,25 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
   }, []);
 
   useEffect(() => {
-    let map = null;
-    let resizeTimer = null;
+    let instance = null;
+    let resizeObserver = null;
     let cancelled = false;
 
     loadLeaflet()
       .then((L) => {
         if (cancelled || !mapRef.current) return;
 
-        map = L.map(mapRef.current).setView([latitude, longitude], 6);
+        instance = L.map(mapRef.current).setView(
+          initialView?.center ?? [latitude, longitude],
+          initialView?.zoom ?? DEFAULT_ZOOM
+        );
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap contributors | Raios: NOAA GOES-19 (GLM)',
           maxZoom: 19
-        }).addTo(map);
+        }).addTo(instance);
 
-        const layer = createBoltLayer(L).addTo(map);
+        const layer = createBoltLayer(L).addTo(instance);
 
         L.marker([latitude, longitude], {
           icon: L.divIcon({
@@ -148,14 +159,14 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
           }),
           title: locationName,
           interactive: false
-        }).addTo(map);
+        }).addTo(instance);
 
+        // Acompanha mudanças de tamanho, como girar o celular
+        resizeObserver = new ResizeObserver(() => instance.invalidateSize());
+        resizeObserver.observe(mapRef.current);
+
+        setMap(instance);
         setBoltLayer(layer);
-
-        // Ajustar tamanho do mapa depois da animação de entrada do card
-        resizeTimer = setTimeout(() => {
-          if (map) map.invalidateSize();
-        }, 800);
       })
       .catch((err) => {
         console.error(err);
@@ -164,18 +175,18 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
 
     return () => {
       cancelled = true;
-      clearTimeout(resizeTimer);
+      setMap(null);
       setBoltLayer(null);
-      if (map) {
-        map.stop();
-        map.remove();
-        map = null;
+      if (instance) {
+        resizeObserver.disconnect();
+        instance.stop();
+        instance.remove();
       }
     };
-  }, [latitude, longitude, locationName]);
+  }, [latitude, longitude, locationName, initialView]);
 
   useEffect(() => {
-    if (!boltLayer || !isActive || !covered) return undefined;
+    if (!boltLayer || !isVisible || isPaused || !covered) return undefined;
 
     const controller = new AbortController();
     let timer = null;
@@ -223,7 +234,7 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [boltLayer, isActive, covered, windowMinutes, latitude, longitude]);
+  }, [boltLayer, isVisible, isPaused, covered, windowMinutes, latitude, longitude]);
 
   const renderSummary = () => {
     if (!covered) return <p>🛰️ O satélite só detecta raios nas Américas. {locationName} está fora da cobertura.</p>;
@@ -240,19 +251,17 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
             ? `⚡ ${formatNumber(count)} ${count === 1 ? 'raio' : 'raios'} a até ${NEARBY_KM} km de ${locationName}`
             : `Nenhum raio detectado a até ${NEARBY_KM} km de ${locationName}`}
         </p>
-        <p className="coordinates">
+        <p className="lightning-note">
           {nearestKm !== null && `Mais próximo: ${formatNumber(nearestKm)} km · `}
           {isComplete ? `Dados até ${time}` : 'Carregando...'} · Posição aproximada (~10 km)
         </p>
-        {error && <p className="coordinates">❌ {error}</p>}
+        {error && <p>❌ {error}</p>}
       </>
     );
   };
 
   return (
-    <section ref={sectionRef} className="weather-map lightning-map">
-      <h3>⚡ Mapa de Raios</h3>
-
+    <div ref={viewRef} className="lightning-view">
       <div className="lightning-toolbar">
         <div className="lightning-windows" role="group" aria-label="Intervalo de tempo">
           {WINDOW_OPTIONS.map((minutes) => (
@@ -260,7 +269,7 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
               key={minutes}
               type="button"
               aria-pressed={minutes === windowMinutes}
-              onClick={() => setWindowMinutes(minutes)}
+              onClick={() => onWindowChange(minutes)}
             >
               {minutes} min
             </button>
@@ -275,8 +284,44 @@ const LightningMap = ({ latitude, longitude, locationName }) => {
         </div>
       </div>
 
-      <div ref={mapRef} className="map-container"></div>
-      <div className="map-info">{renderSummary()}</div>
+      <div className="lightning-frame">
+        <div ref={mapRef} className="lightning-leaflet"></div>
+        {onExpand && map && (
+          <button
+            type="button"
+            className="lightning-expand"
+            aria-haspopup="dialog"
+            onClick={() => onExpand({ center: map.getCenter(), zoom: map.getZoom() })}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            Tela cheia
+          </button>
+        )}
+      </div>
+
+      <div className="lightning-info">{renderSummary()}</div>
+    </div>
+  );
+};
+
+const LightningMap = ({ latitude, longitude, locationName }) => {
+  const [windowMinutes, setWindowMinutes] = useState(WINDOW_OPTIONS[0]);
+  const [expandedView, setExpandedView] = useState(null);
+
+  const viewProps = { latitude, longitude, locationName, windowMinutes, onWindowChange: setWindowMinutes };
+
+  return (
+    <section className="lightning-map">
+      <h3>⚡ Mapa de Raios</h3>
+      <LightningView {...viewProps} isPaused={expandedView !== null} onExpand={setExpandedView} />
+
+      {expandedView && (
+        <Modal title="⚡ Mapa de Raios" className="lightning-modal" onClose={() => setExpandedView(null)}>
+          <LightningView {...viewProps} initialView={expandedView} />
+        </Modal>
+      )}
     </section>
   );
 };

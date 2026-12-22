@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import DayDetails from './DayDetails';
 import { getWeatherIcon, getWeatherDescription, tempColor } from './weatherUtils';
 import './WeatherForecast.css';
 
@@ -7,11 +8,13 @@ const DAYS = 14;
 // "2026-10-30" -> Date local (evita o deslocamento de fuso do parse UTC)
 const parseDay = (day) => new Date(`${day}T12:00:00`);
 
-const WeatherForecast = ({ data, today }) => {
+// now: horário atual do local pesquisado ("2026-10-30T14:15")
+const WeatherForecast = ({ data, hourly, now }) => {
+  const [selectedIndex, setSelectedIndex] = useState(null);
+
   if (!data) return null;
 
-  const todayKey = today || data.time.find((d) => parseDay(d) >= new Date(new Date().toDateString())) || data.time[0];
-  const start = Math.max(0, data.time.indexOf(todayKey));
+  const start = Math.max(0, data.time.indexOf(now.slice(0, 10)));
   const indexes = data.time.slice(start, start + DAYS).map((_, i) => start + i);
 
   const mins = indexes.map((i) => data.temperature_2m_min[i]);
@@ -29,6 +32,11 @@ const WeatherForecast = ({ data, today }) => {
 
   const shortDate = (day) => parseDay(day).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
+  const fullDate = (day) => {
+    const label = parseDay(day).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  };
+
   return (
     <div className="weather-forecast">
       <div className="wf-header">
@@ -37,6 +45,7 @@ const WeatherForecast = ({ data, today }) => {
           Variação: {Math.round(rangeMin)}° a {Math.round(rangeMax)}°
         </span>
       </div>
+      <p className="wf-hint">Selecione um dia para ver mais detalhes</p>
 
       <div className="wf-columns" aria-hidden="true">
         <span>Dia</span>
@@ -59,46 +68,67 @@ const WeatherForecast = ({ data, today }) => {
           const width = Math.max(4, ((max - min) / span) * 100);
 
           return (
-            <li key={day} className={`wf-row ${offset === 0 ? 'today' : ''}`} style={{ animationDelay: `${offset * 35}ms` }}>
-              <div className="wf-day">
-                <strong>{dayLabel(day, offset)}</strong>
-                <span>{shortDate(day)}</span>
-              </div>
-
-              <div className="wf-cond" title={getWeatherDescription(code)}>
-                <span className="wf-icon">{getWeatherIcon(code)}</span>
-                <span className="wf-desc">{getWeatherDescription(code)}</span>
-              </div>
-
-              <div className={`wf-rain ${chance >= 50 ? 'high' : ''}`}>
-                <span className="wf-rain-chance">💧 {chance ?? 0}%</span>
-                <span className="wf-rain-mm">
-                  {snowMm > 0 ? `❄️ ${snowMm.toFixed(1)} cm` : `${rainMm.toFixed(1)} mm`}
+            <li key={day}>
+              <button
+                type="button"
+                className={`wf-row ${offset === 0 ? 'today' : ''}`}
+                style={{ animationDelay: `${offset * 35}ms` }}
+                aria-haspopup="dialog"
+                onClick={() => setSelectedIndex(i)}
+              >
+                <span className="wf-day">
+                  <strong>{dayLabel(day, offset)}</strong>
+                  <span>{shortDate(day)}</span>
                 </span>
-              </div>
 
-              <div className="wf-temps">
-                <span className="wf-min">{Math.round(min)}°</span>
-                <div className="wf-bar">
-                  <div
-                    className="wf-bar-fill"
-                    style={{
-                      left: `${Math.min(left, 100 - width)}%`,
-                      width: `${width}%`,
-                      background: `linear-gradient(90deg, ${tempColor(min)}, ${tempColor(max)})`
-                    }}
-                  />
-                </div>
-                <span className="wf-max">{Math.round(max)}°</span>
-              </div>
+                <span className="wf-cond" title={getWeatherDescription(code)}>
+                  <span className="wf-icon">{getWeatherIcon(code)}</span>
+                  <span className="wf-desc">{getWeatherDescription(code)}</span>
+                </span>
 
-              <div className="wf-wind">
-                <strong>{Math.round(data.wind_speed_10m_max[i])}</strong> km/h
-              </div>
+                <span className={`wf-rain ${chance >= 50 ? 'high' : ''}`}>
+                  <span className="wf-rain-chance">💧 {chance ?? 0}%</span>
+                  <span className="wf-rain-mm">
+                    {snowMm > 0 ? `❄️ ${snowMm.toFixed(1)} cm` : `${rainMm.toFixed(1)} mm`}
+                  </span>
+                </span>
+
+                <span className="wf-temps">
+                  <span className="wf-min">{Math.round(min)}°</span>
+                  <span className="wf-bar">
+                    <span
+                      className="wf-bar-fill"
+                      style={{
+                        left: `${Math.min(left, 100 - width)}%`,
+                        width: `${width}%`,
+                        background: `linear-gradient(90deg, ${tempColor(min)}, ${tempColor(max)})`
+                      }}
+                    />
+                  </span>
+                  <span className="wf-max">{Math.round(max)}°</span>
+                </span>
+
+                <span className="wf-wind">
+                  <strong>{Math.round(data.wind_speed_10m_max[i])}</strong> km/h
+                </span>
+
+                <span className="wf-more" aria-hidden="true">›</span>
+              </button>
             </li>
           );
         })}
       </ul>
+
+      {selectedIndex !== null && (
+        <DayDetails
+          daily={data}
+          hourly={hourly}
+          index={selectedIndex}
+          now={now}
+          title={fullDate(data.time[selectedIndex])}
+          onClose={() => setSelectedIndex(null)}
+        />
+      )}
     </div>
   );
 };

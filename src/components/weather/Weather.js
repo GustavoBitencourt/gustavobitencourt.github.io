@@ -5,7 +5,6 @@ import WeatherBackground from './WeatherBackground';
 import { getSkyScene, SCENE_TYPES } from './weatherUtils';
 import CurrentWeather from './CurrentWeather';
 import WeatherForecast from './WeatherForecast';
-import WeatherMap from './WeatherMap';
 import LightningMap from './LightningMap';
 import './Weather.css';
 
@@ -180,18 +179,13 @@ const Weather = () => {
               <CurrentWeather data={weatherData} />
             </div>
             <div className="weather-right">
-              <WeatherMap
+              <LightningMap
                 latitude={weatherData.location.latitude}
                 longitude={weatherData.location.longitude}
                 locationName={weatherData.location.name}
               />
-              <WeatherForecast data={forecastData} today={weatherData.current.time.slice(0, 10)} />
+              <WeatherForecast data={forecastData} hourly={weatherData.hourly} now={weatherData.current.time} />
             </div>
-            <LightningMap
-              latitude={weatherData.location.latitude}
-              longitude={weatherData.location.longitude}
-              locationName={weatherData.location.name}
-            />
           </div>
         )}
       </div>

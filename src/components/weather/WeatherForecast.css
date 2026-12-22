@@ -13,7 +13,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
-  margin-bottom: 14px;
 }
 
 .wf-header h3 {
@@ -28,10 +27,17 @@
   color: #64748b;
 }
 
+.wf-hint {
+  margin: 2px 0 14px;
+  font-size: 13px;
+  color: #64748b;
+  text-align: left;
+}
+
 .wf-columns,
 .wf-row {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1.3fr) 82px minmax(150px, 1.6fr) 66px;
+  grid-template-columns: 110px minmax(0, 1.3fr) 82px minmax(150px, 1.6fr) 66px 8px;
   align-items: center;
   gap: 14px;
 }
@@ -61,25 +67,31 @@
 }
 
 .wf-row {
+  width: 100%;
   padding: 10px 14px;
+  border: 0;
   border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   animation: wf-in 0.4s ease both;
   transition: background 0.15s ease;
 }
 
-.wf-row + .wf-row {
+.wf-list li + li {
   margin-top: 2px;
 }
 
-.wf-row:nth-child(even) {
+.wf-list li:nth-child(even) .wf-row {
   background: rgba(15, 23, 42, 0.025);
 }
 
-.wf-row:hover {
+.wf-list .wf-row:hover {
   background: rgba(37, 99, 235, 0.07);
 }
 
-.wf-row.today {
+.wf-list .wf-row.today {
   background: rgba(37, 99, 235, 0.1);
   box-shadow: inset 3px 0 0 #2563eb;
 }
@@ -139,6 +151,7 @@
   font-size: 14px;
   font-weight: 600;
   color: #64748b;
+  white-space: nowrap;
 }
 
 .wf-rain.high .wf-rain-chance {
@@ -201,10 +214,16 @@
   color: #334155;
 }
 
+.wf-more {
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1;
+}
+
 @media (max-width: 1280px) and (min-width: 1025px), (max-width: 700px) {
   .wf-columns,
   .wf-row {
-    grid-template-columns: 92px 40px 64px minmax(110px, 1fr);
+    grid-template-columns: 92px 40px 64px minmax(110px, 1fr) 8px;
     gap: 10px;
   }
 
@@ -226,7 +245,7 @@
 
   .wf-columns,
   .wf-row {
-    grid-template-columns: 76px 32px 52px minmax(90px, 1fr);
+    grid-template-columns: 72px 30px 52px minmax(84px, 1fr) 8px;
     gap: 8px;
     padding-left: 8px;
     padding-right: 8px;
@@ -234,6 +253,15 @@
 
   .wf-rain-mm {
     display: none;
+  }
+
+  .wf-temps {
+    gap: 6px;
+  }
+
+  .wf-min,
+  .wf-max {
+    width: 28px;
   }
 }
 

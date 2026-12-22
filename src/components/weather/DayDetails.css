@@ -1,0 +1,57 @@
+/* Os cards, o gráfico e as cores de máx/mín reaproveitam os estilos de CurrentWeather.css */
+.dd-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.dd-icon {
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+.dd-summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dd-summary strong {
+  font-size: 1.15rem;
+}
+
+.dd-summary span {
+  font-size: 14px;
+  color: #475569;
+}
+
+.dd-temps {
+  display: flex;
+  gap: 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .dd-hero {
+    gap: 12px;
+  }
+
+  .dd-icon {
+    font-size: 2.6rem;
+  }
+
+  .dd-temps {
+    flex-direction: column;
+    gap: 0;
+    font-size: 1.3rem;
+  }
+
+  .dd-chart {
+    padding: 14px 8px 12px;
+  }
+}

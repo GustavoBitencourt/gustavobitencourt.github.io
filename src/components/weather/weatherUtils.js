@@ -131,3 +131,13 @@ export const getSkyScene = (code, isDay = true) => {
 };
 
 export const SCENE_TYPES = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'storm', 'snow'];
+
+// Ponto do gráfico por hora a partir da resposta "hourly" da Open-Meteo
+export const toHourlyPoint = (hourly, i) => ({
+  time: hourly.time[i],
+  temperature: hourly.temperature_2m[i],
+  precipitation: hourly.precipitation_probability?.[i],
+  weatherCode: hourly.weather_code?.[i],
+  isDay: hourly.is_day ? hourly.is_day[i] === 1 : true,
+  hour: Number(hourly.time[i].slice(11, 13))
+});
