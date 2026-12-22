@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LocationSearch from './LocationSearch';
 import WeatherBackground from './WeatherBackground';
 import { getSkyScene, SCENE_TYPES } from './weatherUtils';
+import { getLocationPermission, readLastLocation, saveLastLocation } from './savedLocation';
 import CurrentWeather from './CurrentWeather';
 import WeatherForecast from './WeatherForecast';
 import LightningMap from './LightningMap';
@@ -14,9 +15,13 @@ const Weather = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Buscar dados climáticos da API Open-Meteo
-  const fetchWeatherData = useCallback(async (latitude, longitude, locationName = '') => {
-    setLoading(true);
+  // Número do pedido mais recente: uma resposta atrasada não pode trocar a cidade escolhida depois dela
+  const requestRef = useRef(0);
+
+  // Buscar dados climáticos da API Open-Meteo. keepContent mantém a cidade atual na tela até a nova chegar
+  const fetchWeatherData = useCallback(async (latitude, longitude, locationName = '', { keepContent = false } = {}) => {
+    const request = ++requestRef.current;
+    if (!keepContent) setLoading(true);
     setError(null);
     
     try {
@@ -56,6 +61,7 @@ const Weather = () => {
       }
       
       const data = await response.json();
+      if (request !== requestRef.current) return;
       
       setWeatherData({
         ...data,
@@ -65,59 +71,100 @@ const Weather = () => {
       setForecastData(data.daily);
       
     } catch (err) {
-      setError(err.message);
       console.error('Erro ao buscar dados climáticos:', err);
+      if (request === requestRef.current) setError(err.message);
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   }, []);
 
-  // Obter localização atual do usuário
-  const getCurrentLocation = useCallback(() => {
-    if (navigator.geolocation) {
-      setLoading(true);
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          
-          // Buscar nome da cidade usando reverse geocoding
-          try {
-            const response = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=pt-BR`
-            );
-            const data = await response.json();
-            
-            // Extrair nome da cidade
-            const cityName = data.address?.city || 
-                           data.address?.town || 
-                           data.address?.village || 
-                           data.address?.municipality || 
-                           data.address?.state || 
-                           'Localização Atual';
-            
-            fetchWeatherData(latitude, longitude, cityName);
-          } catch (error) {
-            console.error('Erro ao buscar nome da cidade:', error);
-            fetchWeatherData(latitude, longitude, 'Localização Atual');
-          }
-        },
-        (error) => {
-          console.error('Erro ao obter localização:', error);
-          setError('Não foi possível obter sua localização');
-          setLoading(false);
-        }
-      );
-    } else {
-      setError('Geolocalização não é suportada neste navegador');
+  // Obter localização atual do usuário.
+  // fallback: cidade usada se a localização falhar.
+  // background: já há uma cidade na tela, então só troca se der certo e não mostra erro.
+  const getCurrentLocation = useCallback(({ fallback = null, background = false } = {}) => {
+    const request = background ? requestRef.current : ++requestRef.current;
+    const isStale = () => request !== requestRef.current;
+
+    const handleFailure = (message) => {
+      if (isStale() || background) return;
+      if (fallback) {
+        fetchWeatherData(fallback.latitude, fallback.longitude, fallback.name);
+        return;
+      }
+      setError(message);
+      setLoading(false);
+    };
+
+    if (!navigator.geolocation) {
+      handleFailure('Geolocalização não é suportada neste navegador');
+      return;
     }
+
+    if (!background) setLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        if (isStale()) return;
+        const { latitude, longitude } = position.coords;
+        let cityName = 'Localização Atual';
+
+        // Buscar nome da cidade usando reverse geocoding
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=pt-BR`
+          );
+          const data = await response.json();
+
+          // Extrair nome da cidade
+          cityName = data.address?.city ||
+                     data.address?.town ||
+                     data.address?.village ||
+                     data.address?.municipality ||
+                     data.address?.state ||
+                     cityName;
+        } catch (err) {
+          console.error('Erro ao buscar nome da cidade:', err);
+        }
+
+        if (!isStale()) fetchWeatherData(latitude, longitude, cityName, { keepContent: background });
+      },
+      (err) => {
+        console.error('Erro ao obter localização:', err);
+        handleFailure('Não foi possível obter sua localização');
+      },
+      // Sem limite de tempo, um GPS que não responde deixaria a página carregando para sempre
+      { timeout: 10000, maximumAge: 300000 }
+    );
   }, [fetchWeatherData]);
 
-  // Carregar localização atual ao montar componente
+  // Localização atual quando permitida; sem permissão, a última cidade pesquisada
+  const loadInitialLocation = useCallback(async () => {
+    const last = readLastLocation();
+    if (!last) {
+      getCurrentLocation();
+      return;
+    }
+
+    setLoading(true);
+    const request = requestRef.current;
+    const permission = await getLocationPermission();
+    if (request !== requestRef.current) return;
+
+    if (permission === 'granted') {
+      getCurrentLocation({ fallback: last });
+      return;
+    }
+
+    fetchWeatherData(last.latitude, last.longitude, last.name);
+    // Ainda não respondeu ao pedido: mostra a última cidade e troca pela atual se a pessoa permitir
+    if (permission === 'prompt') getCurrentLocation({ background: true });
+  }, [fetchWeatherData, getCurrentLocation]);
+
   useEffect(() => {
-    getCurrentLocation();
-  }, [getCurrentLocation]);
+    loadInitialLocation();
+  }, [loadInitialLocation]);
 
   const handleLocationSelect = (location) => {
+    saveLastLocation(location);
     fetchWeatherData(location.latitude, location.longitude, location.name);
   };
 
@@ -154,7 +201,7 @@ const Weather = () => {
 
         <LocationSearch
           onLocationSelect={handleLocationSelect}
-          onUseCurrentLocation={getCurrentLocation}
+          onUseCurrentLocation={() => getCurrentLocation()}
         />
 
         {loading && (
@@ -167,7 +214,7 @@ const Weather = () => {
         {error && (
           <div className="weather-error">
             <p>❌ {error}</p>
-            <button onClick={getCurrentLocation} className="retry-button">
+            <button onClick={loadInitialLocation} className="retry-button">
               Tentar Novamente
             </button>
           </div>
