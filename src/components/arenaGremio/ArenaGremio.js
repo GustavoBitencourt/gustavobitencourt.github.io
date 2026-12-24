@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import './ArenaGremio.css';
 
-// Página própria (Three.js puro) em public/arenadogremio, adaptada de
-// https://github.com/RonaldoAP/arena-gremio; aqui a rota apenas a exibe em tela cheia.
+// Página própria (Three.js puro) em public/arenadogremio; aqui a rota apenas a exibe em tela cheia.
 const ARENA_URL = `${process.env.PUBLIC_URL || ''}/arenadogremio/index.html`;
 
 const ArenaGremio = () => {

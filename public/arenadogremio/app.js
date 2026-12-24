@@ -1,5 +1,5 @@
 /* Arena do Grêmio · câmeras, seleção de lugar, jogo e interface.
-   Original de Ronaldo (@oronaldox): https://github.com/RonaldoAP/arena-gremio. Alterado para o modo livre: os encaixes usam LV, e o voo fica em livre.js. */
+   Modo livre: os encaixes usam LV, e o voo fica em livre.js. */
 (function () {
   'use strict';
   var T = THREE, doc = document.documentElement, $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); }, V = function (x, y, z) { return new T.Vector3(x, y, z); };
@@ -154,7 +154,7 @@
     var c = retratar(1080, 1920, sel, 84), x = c.getContext('2d'), g_ = AR.eGeral(sel.t, sel.b), q_ = x.createLinearGradient(0, 1080, 0, 1920), E_ = window.ESCUDOS_IMG || {}; q_.addColorStop(0, 'rgba(4,14,30,0)'); q_.addColorStop(.42, 'rgba(4,14,30,.90)'); q_.addColorStop(1, 'rgba(4,14,30,.97)'); x.fillStyle = q_; x.fillRect(0, 1080, 1080, 840); q_ = x.createLinearGradient(0, 0, 0, 420); q_.addColorStop(0, 'rgba(4,14,30,.75)'); q_.addColorStop(1, 'rgba(4,14,30,0)'); x.fillStyle = q_; x.fillRect(0, 0, 1080, 420);
     x.textBaseline = 'alphabetic'; if (E_.gre) x.drawImage(E_.gre, 72, 1216, 104, 104 * E_.gre.height / E_.gre.width); x.fillStyle = '#fff'; x.font = '800 56px ' + COND_; x.fillText('Meu lugar na Arena', 200, 1298); cabe(x, AR.setor(sel.t, sel.b), '900', 148, 936); x.fillText(AR.setor(sel.t, sel.b), 72, 1462);
     [['Bloco', AR.numero(sel.t, sel.b)], [g_ ? 'Degrau' : 'Fila', sel.f + 1], [g_ ? 'Posição' : 'Cadeira', sel.c + 1]].forEach(function (k, i) { var X = 72 + i * 318; x.fillStyle = '#0d7cc4'; x.beginPath(); x.roundRect(X, 1506, 300, 150, 18); x.fill(); x.fillStyle = '#d3ebff'; x.font = '600 32px Roboto,Arial'; x.fillText(k[0], X + 26, 1554); x.fillStyle = '#fff'; x.font = '900 84px ' + COND_; x.fillText(String(k[1]), X + 26, 1634); });
-    x.fillStyle = '#b9cde2'; x.font = '500 30px Roboto,Arial'; x.fillText('ronaldox.com.br/gremio', 72, 1718); x.font = '500 24px Roboto,Arial'; x.fillStyle = '#8ba3bd'; x.fillText('Simulação em 3D, sem vínculo com os clubes. Não vale como ingresso.', 72, 1758); baixar(c, 'meu-lugar-na-arena.jpg');
+    x.font = '500 24px Roboto,Arial'; x.fillStyle = '#8ba3bd'; x.fillText('Simulação em 3D, sem vínculo com os clubes. Não vale como ingresso.', 72, 1718); baixar(c, 'meu-lugar-na-arena.jpg');
   }
   function fotoDupla() { var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); [cmp.a, cmp.b].forEach(function (s, i) { var y = i * 960; x.drawImage(retratar(1080, 956, s, 60), 0, y); var q_ = x.createLinearGradient(0, y + 620, 0, y + 956); q_.addColorStop(0, 'rgba(4,14,30,0)'); q_.addColorStop(1, 'rgba(4,14,30,.95)'); x.fillStyle = q_; x.fillRect(0, y + 620, W, 336); x.fillStyle = '#fff'; cabe(x, AR.setor(s.t, s.b), '900', 92, 936); x.fillText(AR.setor(s.t, s.b), 72, y + 850 - (i ? 100 : 0)); x.font = '600 38px Roboto,Arial'; x.fillStyle = '#b9dfff'; x.fillText(nomeLugar(s), 72, y + 908 - (i ? 100 : 0)); }); x.fillStyle = '#f3f7fb'; x.fillRect(0, 956, W, 8); baixar(c, 'comparar-lugares-na-arena.jpg'); }
 

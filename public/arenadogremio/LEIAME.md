@@ -1,6 +1,5 @@
 # Arena do Grêmio em 3D
 
-Cópia adaptada do projeto de Ronaldo (@oronaldox): https://github.com/RonaldoAP/arena-gremio, commit `f93a5ef` (21/12/2026).
 O repositório original é público, mas não traz licença: confirme a autorização do autor antes de publicar.
 
 ## O que mudou em relação ao original
